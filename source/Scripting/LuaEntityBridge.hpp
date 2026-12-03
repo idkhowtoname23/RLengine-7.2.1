@@ -75,6 +75,10 @@ namespace RL
 
         static int Physics_Raycast(lua_State* L);
 
+        static int SubEngines_List(lua_State* L);
+        static int SubEngines_SetEnabled(lua_State* L);
+        static int SubEngines_IsEnabled(lua_State* L);
+
         static int Scene_CreateEntity(lua_State* L);
         static int Scene_DestroyEntity(lua_State* L);
         static int Scene_IsValid(lua_State* L);

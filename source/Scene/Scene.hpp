@@ -2,6 +2,7 @@
 
 #include "Core/Types.hpp"
 #include "Core/Logger.hpp"
+#include "Core/SubEngine.hpp"
 #include "Scene/Entity.hpp"
 #include "Scene/Components.hpp"
 #include "Scene/Camera.hpp"
@@ -352,6 +353,9 @@ namespace RL
         [[nodiscard]] Camera& GetCamera() noexcept { return m_camera; }
         [[nodiscard]] const Camera& GetCamera() const noexcept { return m_camera; }
 
+        [[nodiscard]] SubEngineManager& GetSubEngineManager() noexcept { return m_subEngines; }
+        [[nodiscard]] const SubEngineManager& GetSubEngineManager() const noexcept { return m_subEngines; }
+
     private:
         template<typename T>
         ComponentPool<T>& GetOrCreatePool()
@@ -384,5 +388,6 @@ namespace RL
         PhysicsSystem* m_physicsSystem = nullptr;
         AudioSystem* m_audioSystem = nullptr;
         AnimationSystem* m_animationSystem = nullptr;
+        SubEngineManager m_subEngines;
     };
 }

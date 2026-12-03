@@ -215,6 +215,19 @@ namespace RL
 
         lua_setfield(L, -2, "Physics");
 
+        lua_newtable(L);
+
+        lua_pushcfunction(L, &LuaEntityBridge::SubEngines_List);
+        lua_setfield(L, -2, "List");
+
+        lua_pushcfunction(L, &LuaEntityBridge::SubEngines_SetEnabled);
+        lua_setfield(L, -2, "SetEnabled");
+
+        lua_pushcfunction(L, &LuaEntityBridge::SubEngines_IsEnabled);
+        lua_setfield(L, -2, "IsEnabled");
+
+        lua_setfield(L, -2, "SubEngines");
+
         lua_pop(L, 1);
 
         if (s_subCreatedToken != 0)
@@ -1036,6 +1049,48 @@ namespace RL
         lua_pushnumber(L, 0.0);
         lua_pushnumber(L, 0.0);
         return 9;
+    }
+
+    int LuaEntityBridge::SubEngines_List(lua_State* L)
+    {
+        lua_newtable(L);
+        if (!s_scene)
+        {
+            return 1;
+        }
+        const auto& entries = s_scene->GetSubEngineManager().GetEntries();
+        for (usize i = 0; i < entries.size(); ++i)
+        {
+            const auto& e = entries[i];
+            lua_newtable(L);
+            lua_pushstring(L, e.Descriptor.Name.c_str());
+            lua_setfield(L, -2, "name");
+            lua_pushstring(L, e.Descriptor.Version.c_str());
+            lua_setfield(L, -2, "version");
+            lua_pushinteger(L, static_cast<lua_Integer>(e.Descriptor.Priority));
+            lua_setfield(L, -2, "priority");
+            lua_pushboolean(L, e.Descriptor.Enabled ? 1 : 0);
+            lua_setfield(L, -2, "enabled");
+            lua_rawseti(L, -2, static_cast<lua_Integer>(i + 1));
+        }
+        return 1;
+    }
+
+    int LuaEntityBridge::SubEngines_SetEnabled(lua_State* L)
+    {
+        const char* name = luaL_checkstring(L, 1);
+        const bool enabled = lua_toboolean(L, 2) != 0;
+        const bool ok = s_scene ? s_scene->GetSubEngineManager().SetEnabled(name, enabled) : false;
+        lua_pushboolean(L, ok ? 1 : 0);
+        return 1;
+    }
+
+    int LuaEntityBridge::SubEngines_IsEnabled(lua_State* L)
+    {
+        const char* name = luaL_checkstring(L, 1);
+        const bool en = s_scene ? s_scene->GetSubEngineManager().IsEnabled(name) : false;
+        lua_pushboolean(L, en ? 1 : 0);
+        return 1;
     }
 
     int LuaEntityBridge::Entity_ToString(lua_State* L)

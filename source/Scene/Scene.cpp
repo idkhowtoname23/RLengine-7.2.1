@@ -332,6 +332,7 @@ namespace RL
             ScopedProfileTimer timer(ProfileScope::Audio);
             m_audioSystem->Update(*this, dt);
         }
+        m_subEngines.UpdateAll(*this, dt);
     }
 
     void Scene::Render(ID3D12GraphicsCommandList* cmdList, u32 frameIndex)
@@ -345,5 +346,6 @@ namespace RL
         {
             m_particleSystem->Render(cmdList, m_camera.GetViewProjectionMatrix(), frameIndex);
         }
+        m_subEngines.RenderAll(*this);
     }
 }

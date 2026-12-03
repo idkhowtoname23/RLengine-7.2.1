@@ -6,6 +6,7 @@
 #include "Core/Types.hpp"
 #include "Core/Profiler.hpp"
 #include "Core/Memory/MemoryStats.hpp"
+#include "Scene/Scene.hpp"
 
 #include <imgui.h>
 #include <array>
@@ -19,6 +20,8 @@ namespace RL::Editor
     {
     public:
         StatsPanel() : Panel("Stats##STATS") {}
+
+        void SetScene(RL::Scene* scene) noexcept { m_scene = scene; }
 
         void SetStats(u32 fps, f32 frameTimeMs, u64 entities, u64 rendered,
                       u32 drawCalls, u64 tris)
@@ -171,10 +174,30 @@ namespace RL::Editor
                     physicsOverlay, 0.0f, maxPhysics,
                     ImVec2(0, 48));
             }
+
+            if (m_scene && ImGui::CollapsingHeader("Sub-Engines (7.2.1)", ImGuiTreeNodeFlags_DefaultOpen))
+            {
+                auto& mgr = m_scene->GetSubEngineManager();
+                ImGui::Text("Mounted: %zu (%zu active)", mgr.GetCount(), mgr.GetEnabledCount());
+                ImGui::Separator();
+                for (auto& entry : mgr.GetEntries())
+                {
+                    ImGui::PushID(entry.Descriptor.Name.c_str());
+                    ImGui::Checkbox("##se_en", &entry.Descriptor.Enabled);
+                    ImGui::SameLine();
+                    ImGui::Text("%s v%s (prio %d)",
+                        entry.Descriptor.Name.c_str(),
+                        entry.Descriptor.Version.c_str(),
+                        entry.Descriptor.Priority);
+                    ImGui::PopID();
+                }
+            }
         }
 
     private:
         static constexpr i32 kHistorySize = 128;
+
+        RL::Scene* m_scene = nullptr;
 
         u32  m_fps         = 0;
         f32  m_frameTimeMs = 0.0f;

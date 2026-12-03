@@ -27,6 +27,7 @@
 #include "Core/Events/EventBus.hpp"
 #include "Core/Events/CommonEvents.hpp"
 #include "Core/Profiler.hpp"
+#include "Core/BuiltInSubEngines.hpp"
 #include "Editor/History/CommandHistory.hpp"
 #include "Editor/GameExporter.hpp"
 
@@ -781,6 +782,78 @@ int main([[maybe_unused]] int argc, [[maybe_unused]] char* argv[])
             }
 
             RL_LOG_INFO("Smoke test Alpha 6 / Beta: 2-Bone IK, Binary v5, FrameProfiler & GameExporter validated successfully.");
+
+            {
+                struct SmokeSubEngine final : public ISubEngine
+                {
+                    std::string name;
+                    i32 prio;
+                    std::vector<std::string>* order;
+                    bool* attached;
+                    bool* detached;
+                    u32* updates;
+
+                    SmokeSubEngine(std::string n, i32 p, std::vector<std::string>* o, bool* a, bool* d, u32* u)
+                        : name(std::move(n)), prio(p), order(o), attached(a), detached(d), updates(u) {}
+
+                    SubEngineDescriptor GetDescriptor() const override
+                    {
+                        return { name, "7.2.1", prio, true };
+                    }
+                    bool OnAttach(Scene&) override { *attached = true; return true; }
+                    void OnDetach(Scene&) override { *detached = true; }
+                    void OnUpdate(Scene&, f32) override { order->push_back(name); ++(*updates); }
+                };
+
+                Scene subScene;
+                std::vector<std::string> execOrder;
+                bool a1 = false, d1 = false, a2 = false, d2 = false;
+                u32 u1 = 0, u2 = 0;
+
+                auto seHigh = std::make_shared<SmokeSubEngine>("HighPrio", -5, &execOrder, &a1, &d1, &u1);
+                auto seLow = std::make_shared<SmokeSubEngine>("LowPrio", 10, &execOrder, &a2, &d2, &u2);
+                subScene.GetSubEngineManager().RegisterSubEngine(seLow, subScene);
+                subScene.GetSubEngineManager().RegisterSubEngine(seHigh, subScene);
+                subScene.GetSubEngineManager().RegisterSubEngine(std::make_shared<DayNightSubEngine>(), subScene);
+                subScene.Update(0.016f);
+                if (!a1 || !a2 || execOrder.size() != 2 || execOrder[0] != "HighPrio" || execOrder[1] != "LowPrio")
+                {
+                    RL_LOG_FATAL("Patch 7.2.1 SubEngine priority/attach validation failed");
+                    return -116;
+                }
+
+                ScriptEngine subLua;
+                if (const auto mainLua = VFS::Resolve("scripts://main.lua"); mainLua && subLua.Initialize(*mainLua, &subScene))
+                {
+                    const bool okLuaSub = subLua.ExecuteString(
+                        "local list = RL.SubEngines.List()\n"
+                        "RL.SubEngines.SetEnabled('LowPrio', false)\n"
+                        "RL.SubEngines.SetEnabled('DayNightCycle', true)\n"
+                        "_G.subOk = (#list == 3 and not RL.SubEngines.IsEnabled('LowPrio') and RL.SubEngines.IsEnabled('DayNightCycle'))\n"
+                    );
+                    lua_State* ls = subLua.GetLuaState();
+                    lua_getglobal(ls, "subOk");
+                    const bool subLuaPass = okLuaSub && (lua_toboolean(ls, -1) != 0);
+                    lua_pop(ls, 1);
+                    subLua.Shutdown();
+                    if (!subLuaPass)
+                    {
+                        RL_LOG_FATAL("Patch 7.2.1 Lua RL.SubEngines validation failed");
+                        return -117;
+                    }
+                }
+
+                subScene.Update(0.016f);
+                subScene.GetSubEngineManager().UnregisterSubEngine("LowPrio", subScene);
+                subScene.GetSubEngineManager().ShutdownAll(subScene);
+                if (u1 != 2 || u2 != 1 || !d1 || !d2)
+                {
+                    RL_LOG_FATAL("Patch 7.2.1 SubEngine enable/detach validation failed");
+                    return -117;
+                }
+            }
+
+            RL_LOG_INFO("Smoke test Patch 7.2.1: SubEngineManager, DayNightSubEngine & Lua RL.SubEngines validated successfully.");
         }
     }
 
@@ -861,6 +934,7 @@ int main([[maybe_unused]] int argc, [[maybe_unused]] char* argv[])
 
         AnimationSystem animationSystem;
         scene.SetAnimationSystem(&animationSystem);
+        scene.GetSubEngineManager().RegisterSubEngine(std::make_shared<DayNightSubEngine>(), scene);
 
         auto audioInitRes = AudioEngine::Get().Initialize();
         if (!audioInitRes)
@@ -1194,6 +1268,7 @@ int main([[maybe_unused]] int argc, [[maybe_unused]] char* argv[])
 
     AnimationSystem animationSystem;
     scene.SetAnimationSystem(&animationSystem);
+    scene.GetSubEngineManager().RegisterSubEngine(std::make_shared<DayNightSubEngine>(), scene);
 
     auto audioInitRes = AudioEngine::Get().Initialize();
     if (!audioInitRes)

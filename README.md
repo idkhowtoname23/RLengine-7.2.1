@@ -1,6 +1,6 @@
-# RLengine 7.2 (`v7.2.0`)
+# RLengine 7.2.1 (`v7.2.1`)
 
-> **Release Stage**: ✅ **Final Release (`v7.2.0`)**  
+> **Release Stage**: ✅ **Patch Release (`v7.2.1`)**  
 > **Build Target**: C++23 | Visual Studio 18 2026 / 2022 | DirectX 12 (FL 12_1) & DirectX 11 (FL 11_0)  
 > **Code Quality**: Strict Zero Comments Policy enforced across all source, header, shader, script, and build configuration files.
 
@@ -8,7 +8,7 @@
 
 ## 📌 Overview & Release Status
 
-**RLengine 7.2 (`v7.2.0`)** is the complete, verified final release of the 7.2 engine series. Engineered to modern **C++23** standards, RLengine 7.2 combines **DirectX 12 (Shader Model 6.5 DXIL)** and **DirectX 11 (Shader Model 5.0 DXBC)** dual-backend rendering with **15-axis SAT OBB & Capsule physics**, **articulated joints & ragdoll chains**, **glTF skeletal skinning with cross-fade blending & 2-Bone IK**, **HDR Bloom/ACES/Vignette post-processing**, **3D spatial audio**, **isolated per-entity Lua 5.4 scripting**, **async `ThreadPool` asset streaming**, **Blender 4.x workspace presets**, and **One-Click Standalone Game Export (`game.rlconfig`)**.
+**RLengine 7.2.1 (`v7.2.1`)** is a feature patch for RLengine 7.2 introducing the **Modular Sub-Engine System (`ISubEngine` + `SubEngineManager`)**, a built-in `DayNightCycle` sub-engine, Lua 5.4 `RL.SubEngines` runtime control, and a live `Sub-Engines (7.2.1)` toggle panel inside the Editor, alongside the `v7.2.0` Orthographic/Perspective zoom-out fix for large glTF models.
 
 All automated smoke tests pass cleanly with code `0` across both **DirectX 12 (Shader Model 6.5 DXIL)** and **DirectX 11 (Shader Model 5.0 DXBC)** pipelines.
 
@@ -132,7 +132,7 @@ See [BENCHMARKS.md](BENCHMARKS.md) for full details.
 
 ## 📦 Pre-Release Archive Contents
 
-The release archive (`RLengine-7.2-Windows-x64.zip`) contains:
+The release archive (`RLengine-7.2.1-Windows-x64.zip`) contains:
 * `RLengine7.2.exe`: Optimized Release executable.
 * `dxcompiler.dll`, `dxil.dll`: Official Microsoft DirectX Shader Compiler runtime.
 * `shaders/`: DX12 and DX11 HLSL shaders (`mesh3d.hlsl`, `quad.hlsl`, `grid3d.hlsl`, `shadow_depth.hlsl`).

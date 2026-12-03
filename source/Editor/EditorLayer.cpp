@@ -289,6 +289,7 @@ namespace RL
             }
             if (m_statsPanel)
             {
+                m_statsPanel->SetScene(&scene);
                 m_statsPanel->SetStats(
                     timer.GetFPS(),
                     timer.GetDeltaTime() * 1000.0f,
