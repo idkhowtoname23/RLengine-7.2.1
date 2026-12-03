@@ -120,11 +120,14 @@ cmake --build build --config Release --parallel
 
 ### 📊 Verified Performance Benchmarks (RTX 5060, 1600x900, DX12, VSync OFF)
 
-| Entities | Average FPS | Average Frame Time | Command |
-| ---: | ---: | ---: | :--- |
-| **50,001** | **506.86 FPS** | **1.973 ms** | `--stress-test 50000 --smoke-test 120` |
-| **100,001** | **325.46 FPS** | **3.073 ms** | `--stress-test 100000 --smoke-test 120` |
-| **1,000,001** | **46.80 FPS** | **21.367 ms** | `--stress-test 1000000 --smoke-test 30` |
+![RLengine 7.0 to 7.2.1 Max-Entity Benchmark](benchmarks/RLengine_7.0_to_7.2.1_MaxEntities_Benchmark.png)
+
+| Version | 50,001 Entities | 100,001 Entities | 1,000,001 Entities |
+| :--- | ---: | ---: | ---: |
+| **RLengine 7.0** | — | — | ~41.5 FPS (`24.1 ms`) |
+| **RLengine 7.1** | — | — | **51.00 FPS** (`19.58 ms`) |
+| **RLengine 7.2** | **506.86 FPS** (`1.973 ms`) | **325.46 FPS** (`3.073 ms`) | **46.80 FPS** (`21.367 ms`) |
+| **RLengine 7.2.1** | **473.59 FPS** (`2.112 ms`) | **299.92 FPS** (`3.334 ms`) | **42.17 FPS** (`23.715 ms`) |
 
 See [BENCHMARKS.md](BENCHMARKS.md) for full details.
 
