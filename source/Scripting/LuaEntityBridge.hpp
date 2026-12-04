@@ -48,6 +48,9 @@ namespace RL
         static int Entity_GetScale(lua_State* L);
         static int Entity_SetColor(lua_State* L);
         static int Entity_GetColor(lua_State* L);
+        static int Entity_SetMesh(lua_State* L);
+        static int Entity_SetMaterial(lua_State* L);
+        static int Entity_SetLight(lua_State* L);
         static int Entity_SetTexture(lua_State* L);
         static int Entity_GetTextureIndex(lua_State* L);
         static int Entity_GetTag(lua_State* L);
@@ -74,6 +77,9 @@ namespace RL
         static int Entity_Equal(lua_State* L);
 
         static int Physics_Raycast(lua_State* L);
+
+        static int UI_SetHUD(lua_State* L);
+        static int UI_SetEnabled(lua_State* L);
 
         static int SubEngines_List(lua_State* L);
         static int SubEngines_SetEnabled(lua_State* L);

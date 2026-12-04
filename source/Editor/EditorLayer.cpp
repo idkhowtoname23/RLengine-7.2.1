@@ -1,4 +1,5 @@
 #include "Editor/EditorLayer.hpp"
+#include "Editor/GameHUD.hpp"
 #include "Editor/UI/Theme.hpp"
 #include "Graphics/DX12/DX12Device.hpp"
 #include "Scene/Scene.hpp"
@@ -255,6 +256,7 @@ namespace RL
             {
                 ApplyPresetPanelStates(m_activePreset);
                 BuildDockLayout(m_activePreset);
+                m_showBlenderPanels = false;
             }
         }
 
@@ -303,6 +305,7 @@ namespace RL
         }
 
         RenderDiagnosticsOverlay(timer, device, scene, renderedEntities);
+        GameHUD::Render();
 
         m_luaConsole.Render();
     }
@@ -490,6 +493,7 @@ namespace RL
                 if (self->m_hasLoadedPresetFromIni)
                 {
                     self->ApplyPresetPanelStates(self->m_activePreset);
+                    self->m_showBlenderPanels = false;
                 }
             }
         };

@@ -125,7 +125,7 @@ namespace RL
         WorkspacePreset m_activePreset = WorkspacePreset::Default;
         u32 m_dockspaceId = 0;
         bool m_isInitialized = false;
-        bool m_showDiagnostics = false;
+        bool m_showDiagnostics = true;
         bool m_showBlenderPanels = false;
         bool m_dockLayoutInitialized = false;
         bool m_pendingPresetApply = false;

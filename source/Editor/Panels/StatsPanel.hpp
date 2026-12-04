@@ -191,6 +191,7 @@ namespace RL::Editor
                         entry.Descriptor.Priority);
                     ImGui::PopID();
                 }
+                mgr.RenderEditorUIAll(*m_scene);
             }
         }
 

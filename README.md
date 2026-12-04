@@ -8,7 +8,7 @@
 
 ## 📌 Overview & Release Status
 
-**RLengine 7.2.1 (`v7.2.1`)** is a feature patch for RLengine 7.2 introducing the **Modular Sub-Engine System (`ISubEngine` + `SubEngineManager`)**, a built-in `DayNightCycle` sub-engine, Lua 5.4 `RL.SubEngines` runtime control, and a live `Sub-Engines (7.2.1)` toggle panel inside the Editor, alongside the `v7.2.0` Orthographic/Perspective zoom-out fix for large glTF models.
+**RLengine 7.2.1 (`v7.2.1`)** is a feature patch for RLengine 7.2 introducing the **Modular Sub-Engine System (`ISubEngine` + `SubEngineManager`)** with **5 built-in toggleable sub-engines** (`DayNightCycle`, `WindField`, `AutoLODDistance`, `TurntableShowcase`, `WatchdogTelemetry`), Lua 5.4 `RL.SubEngines` runtime control, and a live `Sub-Engines (7.2.1)` editor panel with per-sub-engine `OnEditorUI` controls, alongside the `v7.2.0` Orthographic/Perspective zoom-out fix for large glTF models.
 
 All automated smoke tests pass cleanly with code `0` across both **DirectX 12 (Shader Model 6.5 DXIL)** and **DirectX 11 (Shader Model 5.0 DXBC)** pipelines.
 

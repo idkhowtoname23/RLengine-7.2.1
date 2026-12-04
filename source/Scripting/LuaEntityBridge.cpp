@@ -1,4 +1,5 @@
 #include "Scripting/LuaEntityBridge.hpp"
+#include "Editor/GameHUD.hpp"
 #include "Scene/Scene.hpp"
 #include "Scene/Components.hpp"
 #include "Scene/Systems/PhysicsSystem.hpp"
@@ -55,6 +56,15 @@ namespace RL
 
             lua_pushcfunction(L, &LuaEntityBridge::Entity_GetColor);
             lua_setfield(L, -2, "GetColor");
+
+            lua_pushcfunction(L, &LuaEntityBridge::Entity_SetMesh);
+            lua_setfield(L, -2, "SetMesh");
+
+            lua_pushcfunction(L, &LuaEntityBridge::Entity_SetMaterial);
+            lua_setfield(L, -2, "SetMaterial");
+
+            lua_pushcfunction(L, &LuaEntityBridge::Entity_SetLight);
+            lua_setfield(L, -2, "SetLight");
 
             lua_pushcfunction(L, &LuaEntityBridge::Entity_SetTexture);
             lua_setfield(L, -2, "SetTexture");
@@ -227,6 +237,16 @@ namespace RL
         lua_setfield(L, -2, "IsEnabled");
 
         lua_setfield(L, -2, "SubEngines");
+
+        lua_newtable(L);
+
+        lua_pushcfunction(L, &LuaEntityBridge::UI_SetHUD);
+        lua_setfield(L, -2, "SetHUD");
+
+        lua_pushcfunction(L, &LuaEntityBridge::UI_SetEnabled);
+        lua_setfield(L, -2, "SetEnabled");
+
+        lua_setfield(L, -2, "UI");
 
         lua_pop(L, 1);
 
@@ -433,6 +453,11 @@ namespace RL
         if (auto* meshComp = s_scene->TryGetComponent<MeshComponent>(Entity(ud->entityID)))
         {
             meshComp->Color = { r, g, b, a };
+            if (auto* matComp = s_scene->TryGetComponent<MaterialComponent>(Entity(ud->entityID)))
+            {
+                matComp->BaseColor = { r, g, b, a };
+                matComp->AlbedoColor = { r, g, b, a };
+            }
         }
         else if (!s_scene->HasComponent<QuadRenderComponent>(Entity(ud->entityID)))
         {
@@ -1483,5 +1508,132 @@ namespace RL
                 lua_pop(s_L, 1);
             }
         }
+    }
+
+    int LuaEntityBridge::Entity_SetMesh(lua_State* L)
+    {
+        auto* ud = CheckEntity(L, 1);
+        if (!ud || !s_scene || !s_scene->IsValid(Entity(ud->entityID))) return 0;
+
+        const char* meshName = luaL_checkstring(L, 2);
+        const Entity ent(ud->entityID);
+
+        if (s_scene->HasComponent<QuadRenderComponent>(ent))
+        {
+            s_scene->RemoveComponent<QuadRenderComponent>(ent);
+        }
+
+        if (auto* meshComp = s_scene->TryGetComponent<MeshComponent>(ent))
+        {
+            meshComp->MeshName = meshName ? meshName : "Cube";
+            meshComp->MeshRef = nullptr;
+        }
+        else
+        {
+            MeshComponent comp{};
+            comp.MeshName = meshName ? meshName : "Cube";
+            s_scene->AddComponent<MeshComponent>(ent, comp);
+        }
+        return 0;
+    }
+
+    int LuaEntityBridge::Entity_SetMaterial(lua_State* L)
+    {
+        auto* ud = CheckEntity(L, 1);
+        if (!ud || !s_scene || !s_scene->IsValid(Entity(ud->entityID))) return 0;
+
+        const f32 metallic = static_cast<f32>(luaL_optnumber(L, 2, 0.0));
+        const f32 roughness = static_cast<f32>(luaL_optnumber(L, 3, 0.5));
+        const f32 ao = static_cast<f32>(luaL_optnumber(L, 4, 1.0));
+        const Entity ent(ud->entityID);
+
+        DirectX::XMFLOAT4 baseCol{ 1.0f, 1.0f, 1.0f, 1.0f };
+        if (const auto* meshComp = s_scene->TryGetComponent<MeshComponent>(ent))
+        {
+            baseCol = meshComp->Color;
+        }
+
+        if (auto* mat = s_scene->TryGetComponent<MaterialComponent>(ent))
+        {
+            mat->Metallic = metallic;
+            mat->Roughness = roughness;
+            mat->AO = ao;
+            mat->BaseColor = baseCol;
+            mat->AlbedoColor = baseCol;
+        }
+        else
+        {
+            MaterialComponent newMat{};
+            newMat.BaseColor = baseCol;
+            newMat.AlbedoColor = baseCol;
+            newMat.Metallic = metallic;
+            newMat.Roughness = roughness;
+            newMat.AO = ao;
+            s_scene->AddComponent<MaterialComponent>(ent, newMat);
+        }
+        return 0;
+    }
+
+    int LuaEntityBridge::Entity_SetLight(lua_State* L)
+    {
+        auto* ud = CheckEntity(L, 1);
+        if (!ud || !s_scene || !s_scene->IsValid(Entity(ud->entityID))) return 0;
+
+        const char* typeStr = luaL_optstring(L, 2, "Point");
+        const f32 r = static_cast<f32>(luaL_optnumber(L, 3, 1.0));
+        const f32 g = static_cast<f32>(luaL_optnumber(L, 4, 1.0));
+        const f32 b = static_cast<f32>(luaL_optnumber(L, 5, 1.0));
+        const f32 intensity = static_cast<f32>(luaL_optnumber(L, 6, 1.0));
+        const f32 range = static_cast<f32>(luaL_optnumber(L, 7, 15.0));
+
+        LightType lightType = LightType::Point;
+        if (typeStr && std::strcmp(typeStr, "Directional") == 0)
+        {
+            lightType = LightType::Directional;
+        }
+        else if (typeStr && std::strcmp(typeStr, "Spot") == 0)
+        {
+            lightType = LightType::Spot;
+        }
+
+        const Entity ent(ud->entityID);
+        if (auto* light = s_scene->TryGetComponent<LightComponent>(ent))
+        {
+            light->Type = lightType;
+            light->Color = { r, g, b };
+            light->Intensity = intensity;
+            light->Range = range;
+            light->CastShadows = (lightType == LightType::Directional);
+        }
+        else
+        {
+            LightComponent newLight{};
+            newLight.Type = lightType;
+            newLight.Color = { r, g, b };
+            newLight.Intensity = intensity;
+            newLight.Range = range;
+            newLight.CastShadows = (lightType == LightType::Directional);
+            s_scene->AddComponent<LightComponent>(ent, newLight);
+        }
+        return 0;
+    }
+
+    int LuaEntityBridge::UI_SetHUD(lua_State* L)
+    {
+        auto& state = GameHUD::GetState();
+        state.score = static_cast<int>(luaL_optinteger(L, 1, 0));
+        state.distance = static_cast<float>(luaL_optnumber(L, 2, 0.0));
+        state.lives = static_cast<int>(luaL_optinteger(L, 3, 3));
+        state.speed = static_cast<float>(luaL_optnumber(L, 4, 0.0));
+        state.gameState = static_cast<int>(luaL_optinteger(L, 5, 0));
+        state.highScore = static_cast<int>(luaL_optinteger(L, 6, 0));
+        return 0;
+    }
+
+    int LuaEntityBridge::UI_SetEnabled(lua_State* L)
+    {
+        const bool enabled = (lua_toboolean(L, 1) != 0);
+        GameHUD::SetEnabled(enabled);
+        return 0;
     }
 }

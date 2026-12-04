@@ -851,9 +851,42 @@ int main([[maybe_unused]] int argc, [[maybe_unused]] char* argv[])
                     RL_LOG_FATAL("Patch 7.2.1 SubEngine enable/detach validation failed");
                     return -117;
                 }
+
+                Scene builtInScene;
+                RegisterBuiltInSubEngines(builtInScene);
+                if (builtInScene.GetSubEngineManager().GetCount() != 5)
+                {
+                    RL_LOG_FATAL("Patch 7.2.1 expected 5 built-in sub-engines, got {}", builtInScene.GetSubEngineManager().GetCount());
+                    return -118;
+                }
+                Entity windEnt = builtInScene.CreateEntity("WindBox");
+                auto& windRb = builtInScene.AddComponent<RigidBodyComponent>(windEnt);
+                windRb.Type = BodyType::Dynamic;
+                builtInScene.AddComponent<MeshComponent>(windEnt, "Cube");
+                Entity farEnt = builtInScene.CreateEntity("FarBox");
+                builtInScene.GetComponent<TransformComponent>(farEnt).Position = { 0.0f, 0.0f, 500.0f };
+                builtInScene.AddComponent<MeshComponent>(farEnt, "Cube");
+
+                builtInScene.GetSubEngineManager().SetEnabled("WindField", true);
+                builtInScene.GetSubEngineManager().SetEnabled("AutoLODDistance", true);
+                builtInScene.GetSubEngineManager().SetEnabled("TurntableShowcase", true);
+                builtInScene.GetSubEngineManager().SetEnabled("WatchdogTelemetry", true);
+                builtInScene.Update(0.05f);
+
+                const bool windMoved = std::abs(builtInScene.GetComponent<RigidBodyComponent>(windEnt).LinearVelocity.x) > 1e-4f;
+                const bool farCulled = !builtInScene.GetComponent<MeshComponent>(farEnt).IsVisible &&
+                                       builtInScene.GetComponent<MeshComponent>(windEnt).IsVisible;
+                const bool spun = std::abs(builtInScene.GetComponent<TransformComponent>(windEnt).Rotation.y) > 1e-4f;
+                if (!windMoved || !farCulled || !spun)
+                {
+                    RL_LOG_FATAL("Patch 7.2.1 built-in sub-engines behavior validation failed (wind={}, lod={}, spin={})",
+                        windMoved, farCulled, spun);
+                    return -119;
+                }
+                builtInScene.GetSubEngineManager().ShutdownAll(builtInScene);
             }
 
-            RL_LOG_INFO("Smoke test Patch 7.2.1: SubEngineManager, DayNightSubEngine & Lua RL.SubEngines validated successfully.");
+            RL_LOG_INFO("Smoke test Patch 7.2.1: SubEngineManager, 5 Built-In Sub-Engines & Lua RL.SubEngines validated successfully.");
         }
     }
 
@@ -934,7 +967,7 @@ int main([[maybe_unused]] int argc, [[maybe_unused]] char* argv[])
 
         AnimationSystem animationSystem;
         scene.SetAnimationSystem(&animationSystem);
-        scene.GetSubEngineManager().RegisterSubEngine(std::make_shared<DayNightSubEngine>(), scene);
+        RegisterBuiltInSubEngines(scene);
 
         auto audioInitRes = AudioEngine::Get().Initialize();
         if (!audioInitRes)
@@ -1017,7 +1050,7 @@ int main([[maybe_unused]] int argc, [[maybe_unused]] char* argv[])
                 continue;
             }
 
-            if (playMode || editorLayer.GetSceneBuilder().IsSimulationRunning())
+            if (playMode || !editorLayer.GetSceneBuilder().IsOpen() || editorLayer.GetSceneBuilder().IsSimulationRunning())
             {
                 scriptEngine.Tick(dt);
                 scene.Update(dt);
@@ -1268,7 +1301,7 @@ int main([[maybe_unused]] int argc, [[maybe_unused]] char* argv[])
 
     AnimationSystem animationSystem;
     scene.SetAnimationSystem(&animationSystem);
-    scene.GetSubEngineManager().RegisterSubEngine(std::make_shared<DayNightSubEngine>(), scene);
+    RegisterBuiltInSubEngines(scene);
 
     auto audioInitRes = AudioEngine::Get().Initialize();
     if (!audioInitRes)
@@ -1883,7 +1916,7 @@ int main([[maybe_unused]] int argc, [[maybe_unused]] char* argv[])
             continue;
         }
 
-        if (playMode || editorLayer.GetSceneBuilder().IsSimulationRunning())
+        if (playMode || !editorLayer.GetSceneBuilder().IsOpen() || editorLayer.GetSceneBuilder().IsSimulationRunning())
         {
             scriptEngine.Tick(dt);
             scene.Update(dt);

@@ -86,6 +86,9 @@ namespace RL
         lua_pushcfunction(L, &LuaInputBridge::Lua_Camera_GetRotation);
         lua_setfield(L, -2, "GetRotation");
 
+        lua_pushcfunction(L, &LuaInputBridge::Lua_Camera_SetPerspective);
+        lua_setfield(L, -2, "SetPerspective");
+
         lua_pushcfunction(L, &LuaInputBridge::Lua_Camera_ScreenToWorld);
         lua_setfield(L, -2, "ScreenToWorld");
 
@@ -272,5 +275,19 @@ namespace RL
         lua_pushnumber(L, worldPos.x);
         lua_pushnumber(L, worldPos.y);
         return 2;
+    }
+
+    int LuaInputBridge::Lua_Camera_SetPerspective(lua_State* L)
+    {
+        if (!s_scene) return 0;
+        const f32 fovDeg = static_cast<f32>(luaL_optnumber(L, 1, 60.0));
+        const f32 nearZ = static_cast<f32>(luaL_optnumber(L, 2, 0.1));
+        const f32 farZ = static_cast<f32>(luaL_optnumber(L, 3, 1000.0));
+        auto& cam = s_scene->GetCamera();
+        cam.SetProjectionType(CameraProjection::Perspective);
+        cam.SetFOV(DirectX::XMConvertToRadians(fovDeg));
+        cam.SetNearZ(nearZ);
+        cam.SetFarZ(farZ);
+        return 0;
     }
 }

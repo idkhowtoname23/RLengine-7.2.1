@@ -36,6 +36,7 @@ namespace RL
         static int Lua_Camera_GetZoom(lua_State* L);
         static int Lua_Camera_SetRotation(lua_State* L);
         static int Lua_Camera_GetRotation(lua_State* L);
+        static int Lua_Camera_SetPerspective(lua_State* L);
         static int Lua_Camera_ScreenToWorld(lua_State* L);
 
     private:

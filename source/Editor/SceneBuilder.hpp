@@ -211,7 +211,7 @@ namespace RL
         PhysicsSystem m_physicsSystem;
         ParticleSystem m_particleSystem;
 
-        bool m_isOpen = true;
+        bool m_isOpen = false;
         bool m_showHierarchy = true;
         bool m_showInspector = true;
         bool m_showAssetBrowser = true;
