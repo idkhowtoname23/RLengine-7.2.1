@@ -127,7 +127,7 @@ cmake --build build --config Release --parallel
 | **RLengine 7.0** | `79.67 FPS` (`12.525 ms`) | `40.79 FPS` (`24.566 ms`) | `4.55 FPS` (`221.278 ms`) |
 | **RLengine 7.1** | **782.53 FPS** (`1.283 ms`) | **475.27 FPS** (`2.107 ms`) | **55.92 FPS** (`18.007 ms`) |
 | **RLengine 7.2** | **506.86 FPS** (`1.973 ms`) | **325.46 FPS** (`3.073 ms`) | **46.80 FPS** (`21.367 ms`) |
-| **RLengine 7.2.1** | **583.27 FPS** (`1.718 ms`) | **390.07 FPS** (`2.565 ms`) | **52.45 FPS** (`19.218 ms`) |
+| **RLengine 7.2.1** | **707.33 FPS** (`1.415 ms`) | **416.64 FPS** (`2.406 ms`) | **41.70 FPS** (`24.212 ms`) |
 
 See [BENCHMARKS.md](BENCHMARKS.md) for full details.
 
