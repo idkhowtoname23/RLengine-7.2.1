@@ -1,6 +1,6 @@
 # RLengine 7.0 → 7.2.1 — Live-Measured Max-Entity Benchmarks
 
-![RLengine 7.0 to 7.2.1 Max-Entity Benchmark](benchmarks/RLengine_7.0_to_7.2.1_MaxEntities_Benchmark.png)
+![RLengine 7.0 to 7.2.1 Max-Entity Benchmark](benchmarks/RLengine_7.2.1_Benchmarks.png)
 
 All measurements were recorded live on **NVIDIA GeForce RTX 5060 (7,895 MB VRAM, DirectX 12, 1600x900, VSync OFF)**.
 

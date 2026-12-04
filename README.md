@@ -120,7 +120,7 @@ cmake --build build --config Release --parallel
 
 ### 📊 Verified Performance Benchmarks (RTX 5060, 1600x900, DX12, VSync OFF)
 
-![RLengine 7.0 to 7.2.1 Max-Entity Benchmark](benchmarks/RLengine_7.0_to_7.2.1_MaxEntities_Benchmark.png)
+![RLengine 7.0 to 7.2.1 Max-Entity Benchmark](benchmarks/RLengine_7.2.1_Benchmarks.png)
 
 | Version | 50,000 Entities | 100,000 Entities | 1,000,000 Entities |
 | :--- | ---: | ---: | ---: |
