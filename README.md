@@ -14,11 +14,11 @@ All automated smoke tests pass cleanly with code `0` across both **DirectX 12 (S
 
 ---
 
-## 🔍 Differences: 7.2 Alpha 3 vs Alpha 2 vs Alpha 1 vs 7.1
+## 🔍 Differences: RLengine 7.2.1 vs 7.1
 
-### 1. Key Evolution: 7.2 Alpha 5 vs 7.2 Alpha 3
+### 1. Key 7.2.x Additions
 
-| Architectural Subsystem | RLengine 7.2 Alpha 3 | RLengine 7.2 Alpha 4 & Alpha 5 (New) | Impact & Improvements |
+| Architectural Subsystem | Earlier Baseline | Included in RLengine 7.2.1 | Impact & Improvements |
 | :--- | :--- | :--- | :--- |
 | **Post-Processing** | Tonemapping in mesh shader only | **HDR `R16G16B16A16_FLOAT` Target + `postprocess.hlsl` + DX11 PostFX** | 9-tap soft Bloom, Exposure, ACES filmic curve, and Vignette controlled via `WorldEnvironment`. |
 | **Skeletal Animation** | Single-clip FK `BonePalette` | **Cross-Fade Clip Blending + Timeline Scrubbing + DX11 Skinning** | `CrossFadeAnimation()`, `XMQuaternionSlerp` pose transitions, pause scrubbing, and Winlator/DX11 skinning parity. |
@@ -26,9 +26,9 @@ All automated smoke tests pass cleanly with code `0` across both **DirectX 12 (S
 | **Scripting & Assets** | Global `main.lua`, sync loaders | **Per-Entity `_ENV` `ScriptComponent` + `ThreadPool` `LoadAsync<T>`** | Isolated `OnStart`/`OnUpdate`/`OnCollision`/`OnTriggerEnter` per entity plus background decoding. |
 | **Editor & Runtime** | Fixed Blender layout | **Workspace Presets + Viewport Drag-and-Drop + `--play` Standalone Mode** | `Default/Modeling/Animation/Scripting/Debug` layouts, drag assets from Content Browser, and headless-editor `--play <scene>`. |
 
-### 2. Comprehensive Comparison: 7.2 Alpha 3 vs 7.1
+### 2. Comprehensive Comparison: RLengine 7.2.1 vs 7.1
 
-| Component | RLengine 7.1 | RLengine 7.2 Alpha 3 | Evolution & Benefits |
+| Component | RLengine 7.1 | RLengine 7.2.1 | Evolution & Benefits |
 | :--- | :--- | :--- | :--- |
 | **Collision & Constraints** | Discrete 60Hz AABB solver | **Swept-Sphere CCD + 15-Axis SAT OBB + Joints** | Anti-tunneling CCD, 3D angular impulses, Triggers, and Distance/Hinge/Fixed joints with `BreakForce` & serialization. |
 | **Animation Pipeline** | Static transforms only | **glTF Hierarchical Skinning + `AnimationSystem`** | Keyframe TRS animation channels, FK bone matrices, GPU `BonePalette` upload, and Lua playback controls. |
@@ -42,7 +42,7 @@ All automated smoke tests pass cleanly with code `0` across both **DirectX 12 (S
 
 ---
 
-## 🚀 Deep Dive: Major New Features in 7.2 Alpha 2
+## 🚀 Core Engine Features (RLengine 7.2 Series)
 
 ### 1. ⚙️ Physics Constraints & Joints Solver
 * **DistanceJointComponent**: Constrains relative distance between anchors with configurable stiffness and damping. Features `AutoDistance` auto-calibration and dynamic/static mass ratio correction.
@@ -61,18 +61,18 @@ All automated smoke tests pass cleanly with code `0` across both **DirectX 12 (S
 ### 4. 🎨 Multi-Layer glTF PBR Autoloading
 * **Comprehensive PBR Extraction**: `GLTFLoader` automatically extracts normal maps, metallic-roughness textures, emissive maps, metallic factors, roughness factors, and emissive colors, binding them directly to `MaterialComponent` upon scene import.
 
-### 1. ⚡ Continuous Collision Detection (CCD) & Trigger Zones
-* **High-Speed Anti-Tunneling**: Discrete physics engines suffer from tunneling when high-velocity objects travel further than collider thicknesses in a single frame. 7.2 Alpha 1 introduces ray-cast swept sphere continuous collision detection (`m_ccdEnabled = true`, `SetCCDEnabled`). Dynamic rigidbodies predict motion paths and clamp time-of-impact (TOI) against geometry before position integration, preventing penetration up to 900+ units/sec.
+### 5. ⚡ Continuous Collision Detection (CCD) & Trigger Zones
+* **High-Speed Anti-Tunneling**: Discrete physics engines suffer from tunneling when high-velocity objects travel further than collider thicknesses in a single frame. RLengine 7.2 introduces ray-cast swept sphere continuous collision detection (`m_ccdEnabled = true`, `SetCCDEnabled`). Dynamic rigidbodies predict motion paths and clamp time-of-impact (TOI) against geometry before position integration, preventing penetration up to 900+ units/sec.
 * **Non-Physical Triggers**: Both `BoxColliderComponent` and `SphereColliderComponent` now feature an `IsTrigger` toggle. Triggers detect overlap and dispatch lifecycle events (`PhysicsTriggerEvent`) to the EventBus without applying physical collision impulses.
 
-### 2. 🪐 15-Axis Separating Axis Theorem (SAT) OBB Physics
-* **Arbitrary 3D Rotations**: Version 7.1 approximated oriented collisions through axis-aligned bounding boxes (AABB). Version 7.2 Alpha 1 implements the full 15-axis Separating Axis Theorem:
+### 6. 🪐 15-Axis Separating Axis Theorem (SAT) OBB Physics
+* **Arbitrary 3D Rotations**: Version 7.1 approximated oriented collisions through axis-aligned bounding boxes (AABB). RLengine 7.2 implements the full 15-axis Separating Axis Theorem:
   * 3 face normals of Box A ($A_0, A_1, A_2$)
   * 3 face normals of Box B ($B_0, B_1, B_2$)
   * 9 cross products of box edge directions ($A_i \times B_j$)
 * **Exact Contact Manifolds**: Computes minimal penetration depths, contact normals, and contact points, feeding an angular impulse solver ($\Delta \omega = I^{-1}(r \times J)$) with accurate 3D inertia tensors.
 
-### 3. 🎨 Tangent-Space PBR Normal Mapping (TBN Frame)
+### 7. 🎨 Tangent-Space PBR Normal Mapping (TBN Frame)
 * **Vertex Tangent Stream**: Vertex buffers (`MeshVertex`) are extended with 16-byte aligned `DirectX::XMFLOAT4 Tangent` vectors (with handness sign in `w`).
 * **Procedural & glTF Tangents**: `GLTFLoader` and procedural primitives (Cube, Sphere, Cylinder, Plane, Grid) compute orthonormal Gram-Schmidt tangents and bitangents, preventing degenerate UVs and shader NaNs.
 * **HLSL Normal Perturbation (`mesh3d.hlsl`)**: Reconstructs the orthonormal $TBN = [T, B, N]$ matrix on the GPU, transforms sampled tangent-space normal vectors into world-space, and applies Cook-Torrance GGX microfacet specular reflections with ACES tonemapping.
